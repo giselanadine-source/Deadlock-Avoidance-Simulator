@@ -1,0 +1,2198 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deadlock Avoidance Simulator</title>
+
+<style>
+/* ==========================================
+   VERSION 4: BURGUNDY RED & WARM CREAM
+   ========================================== */
+
+:root {
+  --background: #E9DDCB;
+  --surface: #F5EDE0;
+  --surface-light: #FFF8EF;
+  --surface-muted: #EEE2D2;
+
+  --text: #45352F;
+  --muted: #61564D;
+  --border: #CFBDAA;
+
+  --primary: #96363B;
+  --primary-hover: #7B282D;
+  --primary-light: #EEDBD6;
+
+  --success: #276744;
+  --success-bg: #E1EBDD;
+
+  --warning: #83550C;
+  --warning-bg: #F5E7C8;
+
+  --danger: #962E35;
+  --danger-bg: #F3D9D8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 940px;
+  margin: auto;
+  padding: 30px 18px 70px;
+}
+
+/* ==========================================
+   HEADER
+   ========================================== */
+
+header {
+  margin-bottom: 32px;
+}
+
+.eyebrow {
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+h1 {
+  font-size: clamp(30px, 5vw, 43px);
+  line-height: 1.15;
+  margin: 12px 0;
+  color: var(--text);
+}
+
+h2 {
+  font-size: 21px;
+  margin: 0 0 12px;
+}
+
+h3 {
+  font-size: 17px;
+  margin: 0 0 9px;
+}
+
+p {
+  color: var(--muted);
+  margin-top: 0;
+}
+
+.intro {
+  max-width: 740px;
+}
+
+.workflow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.workflow span {
+  background: #E2D1C0;
+  border: 1px solid #CFB9A5;
+  color: #60433D;
+  border-radius: 25px;
+  padding: 7px 13px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ==========================================
+   VERTICAL LAYOUT
+   ========================================== */
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.card {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 26px;
+  box-shadow: 0 5px 18px rgba(75, 48, 35, 0.06);
+  scroll-margin-top: 18px;
+}
+
+.section-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.number {
+  width: 39px;
+  height: 39px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+
+  background: #E8D0C9;
+  color: var(--primary);
+
+  border-radius: 11px;
+  font-size: 17px;
+  font-weight: bold;
+}
+
+.section-header h2 {
+  margin: 0;
+}
+
+.section-header p {
+  font-size: 13px;
+  margin: 5px 0 0;
+}
+
+/* ==========================================
+   INPUTS AND BUTTONS
+   ========================================== */
+
+label {
+  display: block;
+  color: #594A41;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+
+input,
+select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+
+  background: var(--surface-light);
+  color: var(--text);
+  border: 1px solid #BFA995;
+  border-radius: 9px;
+
+  padding: 10px 12px;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+input:focus,
+select:focus {
+  outline: 2px solid #B65A60;
+  outline-offset: 1px;
+  border-color: var(--primary);
+}
+
+button {
+  min-height: 44px;
+  border: 1px solid var(--primary);
+  border-radius: 9px;
+
+  background: var(--primary);
+  color: white;
+
+  padding: 12px 18px;
+  font-size: 14px;
+  font-weight: bold;
+
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+button:hover {
+  background: var(--primary-hover);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.secondary {
+  background: #EEE0CE;
+  color: #593A35;
+  border: 1px solid #CBB4A0;
+}
+
+.secondary:hover {
+  background: #E5D2BC;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.run-button {
+  width: 100%;
+  min-height: 56px;
+  padding: 16px 20px;
+  font-size: 17px;
+}
+
+.small-button {
+  min-height: 34px;
+  padding: 6px 11px;
+  font-size: 12px;
+}
+
+/* ==========================================
+   INFORMATION BOXES
+   ========================================== */
+
+.notice {
+  background: #EADBD2;
+  border: 1px solid #D2B3A7;
+  color: #633D38;
+  border-radius: 10px;
+  padding: 15px 16px;
+  margin: 16px 0;
+  font-size: 13px;
+}
+
+/* ==========================================
+   RESOURCE SUMMARY
+   ========================================== */
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.stat {
+  background: var(--surface-muted);
+  border: 1px solid #D1BEAA;
+  border-radius: 12px;
+  padding: 15px;
+}
+
+.stat-label {
+  display: block;
+  font-size: 12px;
+  color: #66574D;
+}
+
+.stat-value {
+  display: block;
+  font-size: 21px;
+  font-weight: bold;
+  margin-top: 6px;
+  color: var(--primary);
+}
+
+/* ==========================================
+   TABLES
+   ========================================== */
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  font-size: 14px;
+}
+
+th,
+td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #D0BEAB;
+  white-space: nowrap;
+}
+
+th {
+  background: #E8D9C7;
+  color: #53443D;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+td {
+  color: var(--text);
+}
+
+td:first-child {
+  font-weight: bold;
+}
+
+.need-cell {
+  color: var(--success);
+  font-weight: bold;
+}
+
+.validation {
+  font-size: 13px;
+  margin-top: 14px;
+}
+
+/* ==========================================
+   SIMULATION RESULTS
+   ========================================== */
+
+.result {
+  background: var(--surface-muted);
+  border: 1px solid #CCB9A5;
+  border-radius: 12px;
+  padding: 22px;
+  color: var(--text);
+}
+
+.result strong {
+  display: block;
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+
+.result p {
+  margin: 0;
+  color: inherit;
+}
+
+.result.safe {
+  background: var(--success-bg);
+  border-color: #89AD8F;
+  color: #205536;
+}
+
+.result.wait {
+  background: var(--warning-bg);
+  border-color: #D2B268;
+  color: #76500C;
+}
+
+.result.error {
+  background: var(--danger-bg);
+  border-color: #C98184;
+  color: #84272E;
+}
+
+/* ==========================================
+   STEP-BY-STEP VISUALIZATION
+   ========================================== */
+
+.progress {
+  height: 9px;
+  margin: 15px 0;
+  background: #DCCAB8;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--primary);
+  transition: width 0.2s;
+}
+
+.step-box {
+  background: var(--surface-muted);
+  border: 1px solid #D1BEAA;
+  border-radius: 12px;
+  padding: 22px;
+  min-height: 185px;
+}
+
+.step-counter {
+  font-size: 12px;
+  font-weight: bold;
+  color: var(--primary);
+  margin-bottom: 10px;
+}
+
+.step-text {
+  color: #4E4139;
+  font-size: 14px;
+  white-space: pre-line;
+  line-height: 1.85;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 17px;
+}
+
+.metric {
+  background: #FFF7EC;
+  border: 1px solid #D2BFAA;
+  border-radius: 9px;
+  padding: 13px;
+}
+
+.metric span {
+  display: block;
+  font-size: 12px;
+  color: #66574D;
+}
+
+.metric strong {
+  display: block;
+  font-family: Consolas, monospace;
+  font-size: 16px;
+  margin-top: 5px;
+  color: var(--text);
+}
+
+.metric:last-child strong {
+  color: var(--success);
+}
+
+.navigation {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+/* ==========================================
+   CUSTOM SIMULATION EDITOR
+   ========================================== */
+
+.input-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.editor-table input {
+  min-width: 58px;
+  width: 68px;
+  padding: 9px 5px;
+  text-align: center;
+}
+
+.editor-table td,
+.editor-table th {
+  padding: 7px 5px;
+}
+
+.subheading {
+  margin: 24px 0 12px;
+  padding-top: 16px;
+  border-top: 1px solid #D1BEAA;
+}
+
+/* ==========================================
+   FOOTER & RESPONSIVENESS
+   ========================================== */
+
+.footer {
+  text-align: center;
+  color: #62564E;
+  font-size: 12px;
+  padding: 35px 0 5px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 620px) {
+  .container {
+    padding: 20px 12px 50px;
+  }
+
+  .card {
+    padding: 17px;
+  }
+
+  .stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-value {
+    font-size: 19px;
+  }
+
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .workflow span {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  * {
+    transition: none !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- ======================================
+       HEADER
+       ====================================== -->
+
+  <header>
+    <div class="eyebrow">
+      Operating Systems · Group Project
+    </div>
+
+    <h1>Deadlock Avoidance Simulator</h1>
+
+    <p class="intro">
+      Learn how an operating system avoids unsafe resource
+      allocations using Banker's Algorithm. Choose an example,
+      run the simulation, and explore every decision step by step.
+    </p>
+
+    <div class="workflow">
+      <span>1. Choose</span>
+      <span>2. Review</span>
+      <span>3. Run</span>
+      <span>4. Result</span>
+      <span>5. Explore</span>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- ====================================
+         SECTION 1: SCENARIOS
+         ==================================== -->
+
+    <section class="card" id="scenarioSection">
+      <div class="section-header">
+        <div class="number">1</div>
+
+        <div>
+          <h2>Choose a Scenario</h2>
+          <p>Start with an example or create your own.</p>
+        </div>
+      </div>
+
+      <label for="scenario">
+        Select a simulation scenario
+      </label>
+
+      <select id="scenario">
+        <option value="safe">
+          Scenario 1 — Initial Safe State
+        </option>
+
+        <option value="grant">
+          Scenario 2 — Successful Resource Request
+        </option>
+
+        <option value="insufficient">
+          Scenario 3 — Insufficient Available Resources
+        </option>
+
+        <option value="unsafe">
+          Scenario 4 — Unsafe Resource Allocation
+        </option>
+
+        <option value="custom">
+          Custom Simulation — Enter Your Own Data
+        </option>
+      </select>
+
+      <div
+        class="notice"
+        id="scenarioDescription"
+      ></div>
+
+      <button class="secondary" id="reset">
+        Reset Scenario
+      </button>
+    </section>
+
+    <!-- ====================================
+         CUSTOM SIMULATION INPUT
+         ==================================== -->
+
+    <section class="card" id="customSection" hidden>
+      <div class="section-header">
+        <div class="number">✎</div>
+
+        <div>
+          <h2>Customize Your Simulation</h2>
+          <p>Edit process and resource information.</p>
+        </div>
+      </div>
+
+      <h3>Total Resources</h3>
+      <div class="input-grid" id="totalInputs"></div>
+
+      <h3 class="subheading">Process Information</h3>
+
+      <p>
+        Enter each thread's maximum resource demand
+        and its current resource allocation.
+      </p>
+
+      <div class="table-wrapper">
+        <table class="editor-table">
+          <thead>
+            <tr>
+              <th rowspan="2">Thread</th>
+              <th colspan="3">Maximum</th>
+              <th colspan="3">Allocation</th>
+              <th rowspan="2">Action</th>
+            </tr>
+
+            <tr>
+              <th>A</th><th>B</th><th>C</th>
+              <th>A</th><th>B</th><th>C</th>
+            </tr>
+          </thead>
+
+          <tbody id="editorTable"></tbody>
+        </table>
+      </div>
+
+      <div class="button-row">
+        <button
+          class="secondary small-button"
+          id="addThread"
+        >
+          + Add Thread
+        </button>
+      </div>
+
+      <h3 class="subheading">Choose an Operation</h3>
+
+      <label for="customOperation">
+        What would you like to test?
+      </label>
+
+      <select id="customOperation">
+        <option value="safety">
+          Check the Current System's Safety
+        </option>
+
+        <option value="request">
+          Evaluate a New Resource Request
+        </option>
+      </select>
+
+      <div id="requestFields" hidden>
+        <h3 class="subheading">Resource Request</h3>
+
+        <label for="requestThread">
+          Requesting Thread
+        </label>
+
+        <select id="requestThread"></select>
+
+        <div
+          class="input-grid"
+          style="margin-top:15px;"
+        >
+          <div>
+            <label for="requestA">Request A</label>
+            <input
+              id="requestA"
+              type="number"
+              min="0"
+              step="1"
+              value="0"
+            >
+          </div>
+
+          <div>
+            <label for="requestB">Request B</label>
+            <input
+              id="requestB"
+              type="number"
+              min="0"
+              step="1"
+              value="0"
+            >
+          </div>
+
+          <div>
+            <label for="requestC">Request C</label>
+            <input
+              id="requestC"
+              type="number"
+              min="0"
+              step="1"
+              value="0"
+            >
+          </div>
+        </div>
+      </div>
+
+      <div class="notice">
+        Review your calculated Available and Need values
+        below, then click Run Simulation.
+      </div>
+    </section>
+
+    <!-- ====================================
+         SECTION 2: RESOURCE DATA
+         ==================================== -->
+
+    <section class="card" id="dataSection">
+      <div class="section-header">
+        <div class="number">2</div>
+
+        <div>
+          <h2>Review Resource Data</h2>
+
+          <p>
+            Understand the resource state before
+            running the algorithm.
+          </p>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat">
+          <span class="stat-label">
+            Total Resources (A,B,C)
+          </span>
+
+          <span
+            class="stat-value"
+            id="totalDisplay"
+          >
+            —
+          </span>
+        </div>
+
+        <div class="stat">
+          <span class="stat-label">
+            Available (A,B,C)
+          </span>
+
+          <span
+            class="stat-value"
+            id="availableDisplay"
+          >
+            —
+          </span>
+        </div>
+
+        <div class="stat">
+          <span class="stat-label">
+            Total Threads
+          </span>
+
+          <span
+            class="stat-value"
+            id="threadCount"
+          >
+            —
+          </span>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Thread</th>
+              <th>Maximum</th>
+              <th>Allocation</th>
+              <th>Need</th>
+            </tr>
+          </thead>
+
+          <tbody id="resourceTable"></tbody>
+        </table>
+      </div>
+
+      <p
+        class="validation"
+        id="validationMessage"
+      ></p>
+
+      <div class="notice">
+        <strong>Need = Maximum − Allocation</strong>
+        <br>
+        Available represents the free resources
+        remaining after existing allocations.
+      </div>
+    </section>
+
+    <!-- ====================================
+         SECTION 3: RUN SIMULATION
+         ==================================== -->
+
+    <section class="card" id="runSection">
+      <div class="section-header">
+        <div class="number">3</div>
+
+        <div>
+          <h2>Run the Simulation</h2>
+
+          <p id="runDescription">
+            Evaluate the selected scenario.
+          </p>
+        </div>
+      </div>
+
+      <button
+        class="run-button"
+        id="runButton"
+      >
+        ▶ Run Simulation
+      </button>
+    </section>
+
+    <!-- ====================================
+         SECTION 4: RESULT
+         ==================================== -->
+
+    <section class="card" id="resultSection">
+      <div class="section-header">
+        <div class="number">4</div>
+
+        <div>
+          <h2>Simulation Result</h2>
+          <p>See the algorithm's final decision.</p>
+        </div>
+      </div>
+
+      <div
+        class="result"
+        id="result"
+        aria-live="polite"
+      >
+        <strong>Ready to Simulate</strong>
+        <p>
+          Choose a scenario and click Run Simulation.
+        </p>
+      </div>
+    </section>
+
+    <!-- ====================================
+         SECTION 5: VISUALIZATION
+         ==================================== -->
+
+    <section class="card" id="stepsSection">
+      <div class="section-header">
+        <div class="number">5</div>
+
+        <div>
+          <h2>Step-by-Step Visualization</h2>
+
+          <p>
+            Follow the algorithm's calculations
+            and decisions.
+          </p>
+        </div>
+      </div>
+
+      <div class="progress">
+        <div
+          class="progress-fill"
+          id="progressFill"
+        ></div>
+      </div>
+
+      <div class="step-box">
+        <div
+          class="step-counter"
+          id="stepCounter"
+        >
+          No steps yet
+        </div>
+
+        <h3 id="stepTitle">
+          Run a Simulation
+        </h3>
+
+        <div
+          class="step-text"
+          id="stepText"
+        >
+          The algorithm explanation will appear here.
+        </div>
+
+        <div
+          class="metrics-grid"
+          id="stepMetrics"
+          hidden
+        ></div>
+      </div>
+
+      <div class="navigation">
+        <button
+          class="secondary"
+          id="previous"
+          disabled
+        >
+          ← Previous Step
+        </button>
+
+        <button id="next" disabled>
+          Next Step →
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="footer">
+    Deadlock Avoidance and Resource Management Simulator
+    <br>
+    Operating Systems Group Project
+    <br>
+    Based on Banker's Algorithm —
+    Operating System Concepts, 10th Edition, Chapter 8
+  </div>
+
+</div>
+
+<script>
+"use strict";
+
+// ============================================
+// 1. BASIC HELPERS
+// ============================================
+
+const $ = id => document.getElementById(id);
+
+const resources = ["A", "B", "C"];
+
+const formatVector = array =>
+  "(" + array.join(", ") + ")";
+
+const deepCopy = object =>
+  JSON.parse(JSON.stringify(object));
+
+function validInteger(value) {
+  return Number.isInteger(value) && value >= 0;
+}
+
+function readNumber(value) {
+  if (String(value).trim() === "") {
+    return NaN;
+  }
+
+  return Number(value);
+}
+
+// ============================================
+// 2. INITIAL DATA AND SCENARIOS
+// ============================================
+
+function initialData() {
+  return {
+    total: [10, 5, 7],
+
+    threads: [
+      {
+        id: "T0",
+        max: [7, 5, 3],
+        allocation: [0, 1, 0]
+      },
+
+      {
+        id: "T1",
+        max: [3, 2, 2],
+        allocation: [2, 0, 0]
+      },
+
+      {
+        id: "T2",
+        max: [9, 0, 2],
+        allocation: [3, 0, 2]
+      },
+
+      {
+        id: "T3",
+        max: [2, 2, 2],
+        allocation: [2, 1, 1]
+      },
+
+      {
+        id: "T4",
+        max: [4, 3, 3],
+        allocation: [0, 0, 2]
+      }
+    ]
+  };
+}
+
+const scenarios = {
+  safe: {
+    operation: "safety",
+
+    description:
+      "Check the initial system state from the " +
+      "lecturer's example. Available = (3,3,2)."
+  },
+
+  grant: {
+    operation: "request",
+    thread: "T1",
+    request: [1, 0, 2],
+
+    description:
+      "T1 requests (1,0,2) from the original state. " +
+      "Test whether the request can be safely granted."
+  },
+
+  insufficient: {
+    operation: "request",
+    thread: "T4",
+    request: [3, 3, 0],
+
+    description:
+      "After T1's request has been granted, T4 " +
+      "requests (3,3,0). Check whether enough " +
+      "resources are available."
+  },
+
+  unsafe: {
+    operation: "request",
+    thread: "T0",
+    request: [0, 2, 0],
+
+    description:
+      "After T1's request has been granted, T0 " +
+      "requests (0,2,0). Check whether the " +
+      "resulting state remains safe."
+  },
+
+  custom: {
+    operation: "custom",
+
+    description:
+      "Enter your own resource data and select " +
+      "which algorithm you want to run."
+  }
+};
+
+let system = initialData();
+
+let nextThreadNumber = 5;
+
+let visualizationSteps = [];
+
+let currentStep = 0;
+
+// ============================================
+// 3. DATA VALIDATION AND NEED
+// ============================================
+
+function inspectSystem(data) {
+  if (
+    data.total.length !== 3 ||
+    !data.total.every(validInteger)
+  ) {
+    return {
+      valid: false,
+      error:
+        "Resource totals must be nonnegative integers."
+    };
+  }
+
+  if (data.threads.length === 0) {
+    return {
+      valid: false,
+      error: "At least one thread is required."
+    };
+  }
+
+  for (const thread of data.threads) {
+    for (let j = 0; j < 3; j++) {
+      const max = thread.max[j];
+      const allocation = thread.allocation[j];
+
+      if (
+        !validInteger(max) ||
+        !validInteger(allocation)
+      ) {
+        return {
+          valid: false,
+          error:
+            thread.id + " contains an invalid value."
+        };
+      }
+
+      if (allocation > max) {
+        return {
+          valid: false,
+          error:
+            thread.id +
+            ": Allocation cannot exceed Maximum."
+        };
+      }
+
+      if (max > data.total[j]) {
+        return {
+          valid: false,
+          error:
+            thread.id +
+            ": Maximum demand exceeds total resource " +
+            resources[j] + "."
+        };
+      }
+    }
+  }
+
+  const used = [0, 0, 0];
+
+  data.threads.forEach(thread => {
+    for (let j = 0; j < 3; j++) {
+      used[j] += thread.allocation[j];
+    }
+  });
+
+  const available = data.total.map(
+    (value, j) => value - used[j]
+  );
+
+  if (available.some(value => value < 0)) {
+    return {
+      valid: false,
+      error:
+        "Allocated resources exceed the system totals."
+    };
+  }
+
+  const need = data.threads.map(thread =>
+    thread.max.map(
+      (value, j) => value - thread.allocation[j]
+    )
+  );
+
+  return {
+    valid: true,
+    available,
+    need
+  };
+}
+
+// ============================================
+// 4. BANKER'S SAFETY ALGORITHM
+// ============================================
+
+function safetyAlgorithm(data) {
+  const info = inspectSystem(data);
+
+  if (!info.valid) {
+    return {
+      safe: false,
+      sequence: [],
+      steps: [],
+      error: info.error
+    };
+  }
+
+  const work = [...info.available];
+
+  const finish = data.threads.map(() => false);
+
+  const sequence = [];
+
+  const steps = [
+    {
+      title: "Initialize the Safety Algorithm",
+
+      text:
+        "Work = Available = " +
+        formatVector(work) + "\n" +
+
+        "Finish[i] = false for every thread.\n\n" +
+
+        "Find an unfinished thread whose " +
+        "remaining Need is less than or equal to Work."
+    }
+  ];
+
+  while (true) {
+    let selected = -1;
+
+    for (let i = 0; i < data.threads.length; i++) {
+      if (finish[i]) {
+        continue;
+      }
+
+      const eligible = info.need[i].every(
+        (value, j) => value <= work[j]
+      );
+
+      if (eligible) {
+        selected = i;
+        break;
+      }
+    }
+
+    if (selected === -1) {
+      break;
+    }
+
+    const thread = data.threads[selected];
+
+    const before = [...work];
+    const threadNeed = [...info.need[selected]];
+    const released = [...thread.allocation];
+
+    for (let j = 0; j < 3; j++) {
+      work[j] += released[j];
+    }
+
+    finish[selected] = true;
+    sequence.push(thread.id);
+
+    steps.push({
+      title: thread.id + " Can Finish",
+
+      text:
+        "Need ≤ Work is satisfied.\n" +
+
+        "The thread can obtain the resources it " +
+        "still needs, complete its execution, " +
+        "and release its allocated resources.\n\n" +
+
+        "Completed sequence so far:\n" +
+        sequence.join(" → "),
+
+      metrics: [
+        ["Work Before", before],
+        ["Thread Need", threadNeed],
+        ["Allocation Released", released],
+        ["Work After", [...work]]
+      ]
+    });
+  }
+
+  const safe = finish.every(Boolean);
+
+  if (safe) {
+    steps.push({
+      title: "Safe State Confirmed",
+
+      text:
+        "Every thread can finish successfully.\n\n" +
+
+        "One valid safe sequence is:\n" +
+        sequence.join(" → ") + "\n\n" +
+
+        "Final Work = " + formatVector(work)
+    });
+  } else {
+    const unfinished = data.threads
+      .filter((thread, i) => !finish[i])
+      .map(thread => thread.id);
+
+    steps.push({
+      title: "Unsafe State Detected",
+
+      text:
+        "Current Work = " +
+        formatVector(work) + "\n\n" +
+
+        "No remaining unfinished thread satisfies " +
+        "Need ≤ Work.\n" +
+
+        "Unfinished threads: " +
+        unfinished.join(", ") + ".\n\n" +
+
+        "A safe completion sequence " +
+        "cannot be guaranteed."
+    });
+  }
+
+  return {
+    safe,
+    sequence,
+    steps
+  };
+}
+
+// ============================================
+// 5. RESOURCE-REQUEST ALGORITHM
+// ============================================
+
+function resourceRequestAlgorithm(
+  data,
+  threadId,
+  request
+) {
+  const info = inspectSystem(data);
+
+  if (!info.valid) {
+    return {
+      status: "error",
+      title: "Invalid System Data",
+      message: info.error,
+      steps: []
+    };
+  }
+
+  const index = data.threads.findIndex(
+    thread => thread.id === threadId
+  );
+
+  if (index === -1) {
+    return {
+      status: "error",
+      title: "Invalid Request",
+      message: "The selected thread does not exist.",
+      steps: []
+    };
+  }
+
+  if (
+    request.length !== 3 ||
+    !request.every(validInteger)
+  ) {
+    return {
+      status: "error",
+      title: "Invalid Request",
+
+      message:
+        "All request values must be " +
+        "nonnegative integers.",
+
+      steps: []
+    };
+  }
+
+  if (request.every(value => value === 0)) {
+    return {
+      status: "error",
+      title: "No Resources Requested",
+
+      message:
+        "Enter at least one additional resource " +
+        "to test a resource request.",
+
+      steps: []
+    };
+  }
+
+  const need = info.need[index];
+  const available = info.available;
+
+  const steps = [];
+
+  // STEP 1: REQUEST <= NEED
+
+  const withinNeed = request.every(
+    (value, j) => value <= need[j]
+  );
+
+  steps.push({
+    title: "Check Request ≤ Need",
+
+    text:
+      "Request = " +
+      formatVector(request) + "\n" +
+
+      "Need = " +
+      formatVector(need) + "\n\n" +
+
+      "Result: " +
+      (withinNeed ? "PASS" : "FAIL") + "\n\n" +
+
+      "The request cannot exceed the thread's " +
+      "remaining declared maximum."
+  });
+
+  if (!withinNeed) {
+    steps.push({
+      title: "Invalid Request",
+
+      text:
+        "The request exceeds the remaining Need.\n" +
+        "The system rejects this invalid request."
+    });
+
+    return {
+      status: "error",
+      title: "INVALID REQUEST",
+
+      message:
+        "The request exceeds the thread's " +
+        "remaining declared Need.",
+
+      steps
+    };
+  }
+
+  // STEP 2: REQUEST <= AVAILABLE
+
+  const enoughResources = request.every(
+    (value, j) => value <= available[j]
+  );
+
+  steps.push({
+    title: "Check Request ≤ Available",
+
+    text:
+      "Request = " +
+      formatVector(request) + "\n" +
+
+      "Available = " +
+      formatVector(available) + "\n\n" +
+
+      "Result: " +
+      (enoughResources ? "PASS" : "FAIL")
+  });
+
+  if (!enoughResources) {
+    const lacking = resources.filter(
+      (_, j) => request[j] > available[j]
+    );
+
+    steps.push({
+      title: "Request Must Wait",
+
+      text:
+        "Insufficient available resources: " +
+        lacking.join(", ") + ".\n\n" +
+
+        "The Safety Algorithm is not run because " +
+        "the request cannot be satisfied immediately."
+    });
+
+    return {
+      status: "wait",
+      title: "REQUEST MUST WAIT",
+
+      message:
+        "Insufficient available resources: " +
+        lacking.join(", ") + ".",
+
+      steps
+    };
+  }
+
+  // STEP 3: TENTATIVE ALLOCATION
+
+  const tentative = deepCopy(data);
+
+  for (let j = 0; j < 3; j++) {
+    tentative.threads[index].allocation[j] +=
+      request[j];
+  }
+
+  const tentativeInfo = inspectSystem(tentative);
+
+  steps.push({
+    title: "Perform a Tentative Allocation",
+
+    text:
+      "Temporarily allocate the requested resources.\n\n" +
+
+      "New Available = " +
+      formatVector(tentativeInfo.available) + "\n" +
+
+      "New Allocation for " +
+      threadId + " = " +
+      formatVector(
+        tentative.threads[index].allocation
+      ) + "\n" +
+
+      "New Need for " +
+      threadId + " = " +
+      formatVector(tentativeInfo.need[index]) +
+      "\n\n" +
+
+      "Now run the Safety Algorithm " +
+      "on this temporary state."
+  });
+
+  // STEP 4: SAFETY CHECK
+
+  const safety = safetyAlgorithm(tentative);
+
+  steps.push(...safety.steps);
+
+  if (!safety.safe) {
+    steps.push({
+      title: "Request Postponed",
+
+      text:
+        "The tentative allocation creates an unsafe state.\n\n" +
+
+        "Restore the original resource allocation.\n" +
+
+        "The thread must wait.\n\n" +
+
+        "Remember: an unsafe state does not mean " +
+        "deadlock has already occurred."
+    });
+
+    return {
+      status: "wait",
+      title: "REQUEST MUST WAIT",
+
+      message:
+        "Resources are available, but granting " +
+        "the request would make the system unsafe.",
+
+      steps
+    };
+  }
+
+  steps.push({
+    title: "Request Granted",
+
+    text:
+      "The tentative allocation remains safe.\n\n" +
+
+      "One possible safe sequence:\n" +
+      safety.sequence.join(" → ") + "\n\n" +
+
+      "Therefore, the resource request can be granted."
+  });
+
+  return {
+    status: "safe",
+    title: "REQUEST GRANTED",
+
+    message:
+      "The resulting state is safe. " +
+      "Safe sequence: " +
+      safety.sequence.join(" → "),
+
+    steps,
+    updatedData: tentative
+  };
+}
+
+// ============================================
+// 6. DISPLAY RESOURCE DATA
+// ============================================
+
+function renderResourceData() {
+  const info = inspectSystem(system);
+
+  $("totalDisplay").textContent =
+    formatVector(system.total);
+
+  $("threadCount").textContent =
+    system.threads.length;
+
+  $("availableDisplay").textContent =
+    info.valid
+      ? formatVector(info.available)
+      : "Invalid";
+
+  const table = $("resourceTable");
+
+  table.replaceChildren();
+
+  system.threads.forEach((thread, i) => {
+    const row = document.createElement("tr");
+
+    const values = [
+      thread.id,
+      formatVector(thread.max),
+      formatVector(thread.allocation),
+
+      info.valid
+        ? formatVector(info.need[i])
+        : "—"
+    ];
+
+    values.forEach((value, index) => {
+      const cell = document.createElement("td");
+
+      cell.textContent = value;
+
+      if (index === 3) {
+        cell.className = "need-cell";
+      }
+
+      row.appendChild(cell);
+    });
+
+    table.appendChild(row);
+  });
+
+  $("validationMessage").textContent =
+    info.valid
+      ? "✓ Resource data is valid."
+      : "⚠ " + info.error;
+
+  $("validationMessage").style.color =
+    info.valid ? "#276744" : "#962E35";
+}
+
+// ============================================
+// 7. DISPLAY SIMULATION RESULTS
+// ============================================
+
+function showResult(result) {
+  const container = $("result");
+
+  container.className =
+    "result " + (result.status || "");
+
+  container.replaceChildren();
+
+  const heading = document.createElement("strong");
+  heading.textContent = result.title;
+
+  const description = document.createElement("p");
+  description.textContent = result.message;
+
+  container.append(heading, description);
+
+  visualizationSteps = result.steps || [];
+  currentStep = 0;
+
+  renderStep();
+}
+
+function clearResult() {
+  showResult({
+    status: "",
+    title: "Ready to Simulate",
+
+    message:
+      "Review the resource data and click " +
+      "Run Simulation.",
+
+    steps: []
+  });
+}
+
+// ============================================
+// 8. STEP-BY-STEP VISUALIZATION
+// ============================================
+
+function renderStep() {
+  const metricContainer = $("stepMetrics");
+
+  metricContainer.replaceChildren();
+
+  if (visualizationSteps.length === 0) {
+    $("stepCounter").textContent = "No steps yet";
+    $("stepTitle").textContent = "Run a Simulation";
+
+    $("stepText").textContent =
+      "The algorithm explanation will appear here.";
+
+    $("progressFill").style.width = "0%";
+
+    $("previous").disabled = true;
+    $("next").disabled = true;
+
+    metricContainer.hidden = true;
+    return;
+  }
+
+  const step = visualizationSteps[currentStep];
+
+  $("stepCounter").textContent =
+    "STEP " +
+    (currentStep + 1) +
+    " OF " +
+    visualizationSteps.length;
+
+  $("stepTitle").textContent = step.title;
+  $("stepText").textContent = step.text;
+
+  const percentage =
+    ((currentStep + 1) /
+      visualizationSteps.length) * 100;
+
+  $("progressFill").style.width =
+    percentage + "%";
+
+  if (step.metrics) {
+    metricContainer.hidden = false;
+
+    step.metrics.forEach(([label, values]) => {
+      const box = document.createElement("div");
+      box.className = "metric";
+
+      const name = document.createElement("span");
+      name.textContent = label;
+
+      const value = document.createElement("strong");
+      value.textContent = formatVector(values);
+
+      box.append(name, value);
+      metricContainer.appendChild(box);
+    });
+  } else {
+    metricContainer.hidden = true;
+  }
+
+  $("previous").disabled =
+    currentStep === 0;
+
+  $("next").disabled =
+    currentStep === visualizationSteps.length - 1;
+}
+
+// ============================================
+// 9. CUSTOM SIMULATION EDITOR
+// ============================================
+
+function renderCustomEditor() {
+  const totalContainer = $("totalInputs");
+
+  totalContainer.replaceChildren();
+
+  system.total.forEach((value, j) => {
+    const wrapper = document.createElement("div");
+
+    const label = document.createElement("label");
+    label.textContent = "Resource " + resources[j];
+
+    const input = document.createElement("input");
+    input.type = "number";
+    input.min = "0";
+    input.step = "1";
+
+    input.value =
+      Number.isFinite(value) ? value : "";
+
+    input.dataset.total = j;
+
+    wrapper.append(label, input);
+    totalContainer.appendChild(wrapper);
+  });
+
+  const editor = $("editorTable");
+  editor.replaceChildren();
+
+  system.threads.forEach((thread, i) => {
+    const row = document.createElement("tr");
+
+    const nameCell = document.createElement("td");
+    nameCell.textContent = thread.id;
+    row.appendChild(nameCell);
+
+    for (const field of ["max", "allocation"]) {
+      for (let j = 0; j < 3; j++) {
+        const cell = document.createElement("td");
+        const input = document.createElement("input");
+
+        input.type = "number";
+        input.min = "0";
+        input.step = "1";
+
+        const value = thread[field][j];
+
+        input.value =
+          Number.isFinite(value) ? value : "";
+
+        input.dataset.row = i;
+        input.dataset.field = field;
+        input.dataset.resource = j;
+
+        input.setAttribute(
+          "aria-label",
+          thread.id + " " + field + " " + resources[j]
+        );
+
+        cell.appendChild(input);
+        row.appendChild(cell);
+      }
+    }
+
+    const removeCell = document.createElement("td");
+    const remove = document.createElement("button");
+
+    remove.textContent = "Remove";
+    remove.className = "secondary small-button";
+    remove.dataset.remove = i;
+
+    remove.disabled =
+      system.threads.length === 1;
+
+    removeCell.appendChild(remove);
+    row.appendChild(removeCell);
+
+    editor.appendChild(row);
+  });
+
+  const selector = $("requestThread");
+  const previous = selector.value;
+
+  selector.replaceChildren();
+
+  system.threads.forEach(thread => {
+    const option = document.createElement("option");
+
+    option.value = thread.id;
+    option.textContent = thread.id;
+
+    selector.appendChild(option);
+  });
+
+  if (system.threads.some(t => t.id === previous)) {
+    selector.value = previous;
+  }
+}
+
+// Handle edits to total resources.
+
+$("totalInputs").addEventListener(
+  "input",
+  event => {
+    const input = event.target;
+
+    if (input.dataset.total === undefined) {
+      return;
+    }
+
+    const index = Number(input.dataset.total);
+
+    system.total[index] = readNumber(input.value);
+
+    renderResourceData();
+    clearResult();
+  }
+);
+
+// Handle edits to Maximum and Allocation.
+
+$("editorTable").addEventListener(
+  "input",
+  event => {
+    const input = event.target;
+
+    if (input.dataset.row === undefined) {
+      return;
+    }
+
+    const row = Number(input.dataset.row);
+    const resource = Number(input.dataset.resource);
+    const field = input.dataset.field;
+
+    system.threads[row][field][resource] =
+      readNumber(input.value);
+
+    renderResourceData();
+    clearResult();
+  }
+);
+
+// Remove a thread.
+
+$("editorTable").addEventListener(
+  "click",
+  event => {
+    const index = event.target.dataset.remove;
+
+    if (index === undefined) {
+      return;
+    }
+
+    if (system.threads.length <= 1) {
+      return;
+    }
+
+    system.threads.splice(Number(index), 1);
+
+    renderCustomEditor();
+    renderResourceData();
+    clearResult();
+  }
+);
+
+// Add a thread.
+
+$("addThread").addEventListener(
+  "click",
+  () => {
+    system.threads.push({
+      id: "T" + nextThreadNumber++,
+      max: [0, 0, 0],
+      allocation: [0, 0, 0]
+    });
+
+    renderCustomEditor();
+    renderResourceData();
+    clearResult();
+  }
+);
+
+// Show or hide request fields.
+
+$("customOperation").addEventListener(
+  "change",
+  () => {
+    $("requestFields").hidden =
+      $("customOperation").value !== "request";
+
+    updateRunButton();
+    clearResult();
+  }
+);
+
+["requestA", "requestB", "requestC"].forEach(id => {
+  $(id).addEventListener("input", clearResult);
+});
+
+$("requestThread").addEventListener(
+  "change",
+  clearResult
+);
+
+// ============================================
+// 10. SCENARIO SELECTION
+// ============================================
+
+function updateRunButton() {
+  const selected = $("scenario").value;
+
+  const operation =
+    selected === "custom"
+      ? $("customOperation").value
+      : scenarios[selected].operation;
+
+  if (operation === "safety") {
+    $("runButton").textContent =
+      "▶ Check System Safety";
+
+    $("runDescription").textContent =
+      "Find out whether every thread can finish " +
+      "in a safe sequence.";
+  } else {
+    $("runButton").textContent =
+      "▶ Evaluate Resource Request";
+
+    $("runDescription").textContent =
+      "Check the request against Need and Available, " +
+      "then determine whether the result is safe.";
+  }
+}
+
+function loadScenario() {
+  const selected = $("scenario").value;
+
+  system = initialData();
+  nextThreadNumber = 5;
+
+  // Scenarios 3 and 4 begin after
+  // T1 received the request (1,0,2).
+
+  if (
+    selected === "insufficient" ||
+    selected === "unsafe"
+  ) {
+    system.threads[1].allocation = [3, 0, 2];
+  }
+
+  $("scenarioDescription").textContent =
+    scenarios[selected].description;
+
+  $("customSection").hidden =
+    selected !== "custom";
+
+  if (selected === "custom") {
+    $("customOperation").value = "safety";
+    $("requestFields").hidden = true;
+
+    ["requestA", "requestB", "requestC"].forEach(
+      id => $(id).value = "0"
+    );
+
+    renderCustomEditor();
+  }
+
+  renderResourceData();
+  updateRunButton();
+  clearResult();
+}
+
+// ============================================
+// 11. RUN THE SIMULATION
+// ============================================
+
+function runSimulation() {
+  const selected = $("scenario").value;
+  const example = scenarios[selected];
+
+  const info = inspectSystem(system);
+
+  if (!info.valid) {
+    showResult({
+      status: "error",
+      title: "INVALID RESOURCE DATA",
+      message: info.error,
+      steps: []
+    });
+
+    scrollToResult();
+    return;
+  }
+
+  let operation = example.operation;
+  let threadId = example.thread;
+  let request = example.request;
+
+  if (selected === "custom") {
+    operation = $("customOperation").value;
+
+    if (operation === "request") {
+      threadId = $("requestThread").value;
+
+      request = [
+        readNumber($("requestA").value),
+        readNumber($("requestB").value),
+        readNumber($("requestC").value)
+      ];
+    }
+  }
+
+  // Run the Safety Algorithm.
+
+  if (operation === "safety") {
+    const safety = safetyAlgorithm(system);
+
+    showResult({
+      status: safety.safe ? "safe" : "wait",
+
+      title:
+        safety.safe
+          ? "SAFE STATE"
+          : "UNSAFE STATE",
+
+      message:
+        safety.safe
+          ? "A safe sequence exists: " +
+            safety.sequence.join(" → ")
+          : "No safe completion sequence " +
+            "exists for all threads.",
+
+      steps: safety.steps
+    });
+
+    scrollToResult();
+    return;
+  }
+
+  // Run the Resource-Request Algorithm.
+
+  const result = resourceRequestAlgorithm(
+    system,
+    threadId,
+    request
+  );
+
+  // Successful custom requests permanently update
+  // the current simulated resource allocation.
+  //
+  // Preset scenarios do not permanently change,
+  // so they can be demonstrated repeatedly.
+
+  if (
+    selected === "custom" &&
+    result.updatedData
+  ) {
+    system = result.updatedData;
+
+    renderCustomEditor();
+    renderResourceData();
+
+    ["requestA", "requestB", "requestC"].forEach(
+      id => $(id).value = "0"
+    );
+
+    result.message +=
+      " The custom allocation has been updated.";
+  }
+
+  showResult(result);
+  scrollToResult();
+}
+
+function scrollToResult() {
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
+  $("resultSection").scrollIntoView({
+    behavior:
+      reducedMotion ? "auto" : "smooth",
+
+    block: "start"
+  });
+}
+
+// ============================================
+// 12. BUTTON EVENTS
+// ============================================
+
+$("scenario").addEventListener(
+  "change",
+  loadScenario
+);
+
+$("reset").addEventListener(
+  "click",
+  loadScenario
+);
+
+$("runButton").addEventListener(
+  "click",
+  runSimulation
+);
+
+$("previous").addEventListener(
+  "click",
+  () => {
+    if (currentStep > 0) {
+      currentStep--;
+      renderStep();
+    }
+  }
+);
+
+$("next").addEventListener(
+  "click",
+  () => {
+    if (
+      currentStep < visualizationSteps.length - 1
+    ) {
+      currentStep++;
+      renderStep();
+    }
+  }
+);
+
+// ============================================
+// 13. INITIALIZE WEBSITE
+// ============================================
+
+loadScenario();
+
+</script>
+</body>
+</html>
